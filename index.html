@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ألعاب موبايل آمنة</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>🎮 ألعاب موبايل آمنة</h1>
+
+      <!-- مربع البحث -->
+      <input id="search" type="text" placeholder="ابحث عن لعبة..." />
+
+      <!-- زر إضافة لعبة -->
+      <button id="add-btn">➕ إضافة لعبة</button>
+
+      <!-- قائمة الألعاب -->
+      <ul id="games-list"></ul>
+    </div>
+
+    <script src="games.js"></script>
+    <script>
+      const search = document.getElementById("search");
+      const list = document.getElementById("games-list");
+      const addBtn = document.getElementById("add-btn");
+
+      // تحميل الألعاب من localStorage لو فيه
+      let savedGames = JSON.parse(localStorage.getItem("games")) || games;
+
+      function renderGames(query = "") {
+        list.innerHTML = "";
+        savedGames
+          .filter(g => g.name.toLowerCase().includes(query.toLowerCase()))
+          .forEach(g => {
+            const li = document.createElement("li");
+            li.innerHTML = `
+              <h3>${g.name}</h3>
+              <a href="${g.play}" target="_blank">📱 متجر جوجل</a> |
+              <a href="${g.app}" target="_blank">🍏 متجر أبل</a>
+            `;
+            list.appendChild(li);
+          });
+      }
+
+      // البحث
+      search.addEventListener("input", e => renderGames(e.target.value));
+
+      // إضافة لعبة جديدة
+      addBtn.addEventListener("click", () => {
+        const name = prompt("اسم اللعبة:");
+        const play = prompt("رابط متجر جوجل:");
+        const app = prompt("رابط متجر أبل:");
+
+        if (name && play && app) {
+          savedGames.push({ name, play, app });
+          localStorage.setItem("games", JSON.stringify(savedGames));
+          renderGames(search.value);
+        }
+      });
+
+      renderGames();
+    </script>
+  </body>
+</html>
